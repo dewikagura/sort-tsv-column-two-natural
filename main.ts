@@ -1,33 +1,5 @@
-// TSV sort by second field, numeric-aware.
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
-
-const file = readdirSync('/input')[0];
-const rows = readFileSync('/input/' + file, 'utf8').split('\n');
-if (rows.at(-1) === '') rows.pop();
-
-const key = (row: string) => row.split('\t')[1] ?? '';
-const digit = (c: string) => c >= '0' && c <= '9';
-
-function compare(x: string, y: string): number {
-  const a = key(x), b = key(y);
-  let i = 0, j = 0;
-  while (i < a.length && j < b.length) {
-    if (digit(a[i]) && digit(b[j])) {
-      const s = i, t = j;
-      while (i < a.length && digit(a[i])) i++;
-      while (j < b.length && digit(b[j])) j++;
-      const u = a.slice(s, i).replace(/^0+/, '');
-      const v = b.slice(t, j).replace(/^0+/, '');
-      if (u.length !== v.length) return u.length - v.length;
-      if (u !== v) return u < v ? -1 : 1;
-    } else {
-      if (a[i] !== b[j]) return a[i] < b[j] ? -1 : 1;
-      i++; j++;
-    }
-  }
-  return (a.length - i) - (b.length - j);
-}
-
-mkdirSync('/output', { recursive: true });
-writeFileSync('/output/' + file.replace(/\.in$/, '.out'),
-  rows.sort(compare).map(r => r + '\n').join(''));
+import{readdirSync as R,readFileSync as F,writeFileSync as W}from'fs'
+let f=R('/input')[0],r=F('/input/'+f,'utf8').split('\n')
+r.at(-1)||r.pop()
+r=r.map(x=>[(x.split('\t')[1]||'').replace(/\d+/g,m=>{let t=m.replace(/^0+/,'');return'1'.repeat(t.length)+'0'+t}),x]).sort((a,b)=>(a[0]>b[0])-(a[0]<b[0])).map(x=>x[1])
+W('/output/'+f.slice(0,-2)+'out',r.length?r.join('\n')+'\n':'')
